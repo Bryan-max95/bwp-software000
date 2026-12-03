@@ -1,4 +1,15 @@
 import type { Metadata } from "next";
 import LeadershipPage from "@/components/LeadershipPage";
-export const metadata: Metadata = { title:"Socios y Liderazgo | BWP Software", description:"Conozca a los CEO de BWP Software, Ing. Bryan Cárcamo e Ing. Carlos Álvarez. Bryan también es fundador y CEO de BWP Entesting y CEO de BWP Retail POS." };
-export default function Page(){return <LeadershipPage/>}
+import { getLanguage } from "@/lib/server/language";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const en = await getLanguage() === "en";
+  return {
+    title: en ? "Partners and Leadership | BWP Software" : "Socios y liderazgo | BWP Software",
+    description: en ? "Meet Bryan Cárcamo and Carlos Álvarez, partners and CEOs of BWP Software." : "Conozca a Bryan Cárcamo y Carlos Álvarez, socios y CEO de BWP Software."
+  };
+}
+
+export default function Page() {
+  return <LeadershipPage />;
+}

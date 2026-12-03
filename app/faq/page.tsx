@@ -1,155 +1,82 @@
-"use client";
+﻿"use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, ChevronDown, ChevronUp, HelpCircle, ArrowRight, MessageSquare } from "lucide-react";
-import { 
-  getStoredDataAsync, 
-  INITIAL_FAQS 
-} from "../../lib/data";
+import { ChevronDown } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
+import { getStoredDataAsync, INITIAL_FAQS, INITIAL_CONTACT_INFO } from "@/lib/data";
+import { getQuestion } from "./questions";
+
+function normalize(text: string) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
 
 export default function FAQPage() {
+  const { language } = useLanguage();
+  const en = language === "en";
   const [faqs, setFaqs] = useState(INITIAL_FAQS);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [openFaqId, setOpenFaqId] = useState<string | null>("faq-1"); // Open first by default
+  const [contact, setContact] = useState(INITIAL_CONTACT_INFO);
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>("faq-1");
 
   useEffect(() => {
-    let active=true;void getStoredDataAsync("faqs",INITIAL_FAQS).then(items=>{if(active)setFaqs(items.filter(f=>f.active))});return()=>{active=false};
+    let active = true;
+    void getStoredDataAsync("faqs", INITIAL_FAQS).then(items => { if (active) setFaqs(items); });
+    void getStoredDataAsync("contact_info", INITIAL_CONTACT_INFO).then(info => { if (active) setContact(info); });
+    return () => { active = false; };
   }, []);
 
-  const toggleFaq = (id: string) => {
-    if (openFaqId === id) {
-      setOpenFaqId(null);
-    } else {
-      setOpenFaqId(id);
-    }
-  };
-
-  // Filter based on search query
-  const filteredFaqs = faqs.filter((faq) =>
-    faq.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    faq.answer.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const questions = faqs.filter(faq => faq.active).sort((a, b) => a.order - b.order).map(faq => getQuestion(faq, language));
+  function matches(item: (typeof questions)[number], search: string) {
+    return normalize(item.question + " " + item.answer).includes(normalize(search));
+  }
+  const filtered = questions.filter(item => matches(item, query));
+  const chatText = en ? "Hello, I have a question about a software project." : "Hola, tengo una pregunta sobre un proyecto de software.";
 
   return (
-    <div className="bg-slate-50 min-h-screen py-12" id="faq-page-container">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Page Header */}
-        <div className="text-left max-w-2xl mb-12 space-y-3">
-          <div className="inline-flex items-center space-x-2 bg-red-50 text-red-800 px-3 py-1 rounded text-xs font-semibold uppercase tracking-wider">
-            <span>Resolución de Dudas Frecuentes</span>
-          </div>
-          <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight font-display">
-            Preguntas Frecuentes de Clientes
-          </h1>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            Aquí resolvemos las dudas técnicas y comerciales más habituales que enfrentan las empresas antes de iniciar un 
-            desarrollo de software con nuestro equipo.
-          </p>
-        </div>
-
-        {/* Live Search Accordion Box */}
-        <div className="relative max-w-lg mb-10 shadow-sm">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
-            <Search className="w-4.5 h-4.5" />
-          </span>
-          <input
-            type="text"
-            placeholder="Buscar en preguntas frecuentes (ej. SAP, precio, soporte)..."
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              // Open first match if searching
-              const matches = faqs.filter(f => f.question.toLowerCase().includes(e.target.value.toLowerCase()) || f.answer.toLowerCase().includes(e.target.value.toLowerCase()));
-              if (matches.length > 0 && e.target.value) {
-                setOpenFaqId(matches[0].id);
-              }
-            }}
-            className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-gray-200 focus:border-red-600 rounded-lg outline-none transition-all"
-            id="search-faq-input"
-          />
-        </div>
-
-        {/* Accordion List */}
-        <div className="space-y-4" id="faq-accordions-list">
-          {filteredFaqs.map((faq) => {
-            const isOpen = openFaqId === faq.id;
-            return (
-              <div 
-                key={faq.id} 
-                className="bg-white border border-gray-150 rounded-xl overflow-hidden shadow-sm hover:border-gray-200 transition-colors"
-                id={`faq-accordion-${faq.id}`}
-              >
-                {/* Trigger Button */}
-                <button
-                  onClick={() => toggleFaq(faq.id)}
-                  className="w-full px-6 py-4 flex justify-between items-center text-left gap-4 font-semibold text-slate-900 text-xs sm:text-sm hover:bg-slate-50 transition-colors cursor-pointer"
-                  aria-expanded={isOpen}
-                >
-                  <span className="flex items-center gap-2 font-display">
-                    <HelpCircle className="w-4.5 h-4.5 text-red-700 shrink-0" />
-                    {faq.question}
-                  </span>
-                  {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-gray-400 shrink-0" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
-                  )}
+    <div id="faq-page-container" className="min-h-screen bg-slate-50 py-14 md:py-20">
+      <div className="mx-auto max-w-4xl px-5 md:px-8">
+        <header className="max-w-2xl">
+          <h1 className="font-display text-4xl font-bold leading-tight tracking-tight text-slate-950 md:text-6xl">{en ? "Frequently asked questions" : "Preguntas frecuentes"}</h1>
+          <p className="mt-5 text-lg leading-relaxed text-slate-600">{en ? "Find answers about custom software, integrations, project costs and support." : "Resuelva sus dudas sobre desarrollo a medida, integraciones, costos y soporte."}</p>
+        </header>
+        <label htmlFor="search-faq-input" className="mt-9 block font-semibold text-slate-900">{en ? "Search questions and answers" : "Buscar en preguntas y respuestas"}</label>
+        <input type="search" id="search-faq-input" value={query}
+          onChange={event => {
+            const next = event.target.value;
+            setQuery(next);
+            if (next.trim()) setOpenId(questions.find(item => matches(item, next))?.id ?? null);
+          }}
+          placeholder={en ? "Try SAP, pricing or support" : "Pruebe con SAP, precio o soporte"}
+          className="mt-2 mb-8 w-full rounded-md border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 focus-visible:outline-red-800" />
+        <div id="faq-accordions-list" className="border-t border-slate-300">
+          {filtered.map(faq => (
+            <div key={faq.id} id={`faq-accordion-${faq.id}`} className="border-b border-slate-300">
+              <h2>
+                <button onClick={() => setOpenId(openId === faq.id ? null : faq.id)} aria-expanded={openId === faq.id}
+                  aria-controls={`answer-${faq.id}`} className="flex w-full items-center justify-between gap-6 py-5 text-left text-lg font-semibold leading-snug text-slate-900 hover:text-red-800">
+                  <span lang={faq.questionLang}>{faq.question}</span>
+                  <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 transition-transform ${openId === faq.id ? "rotate-180" : ""}`} />
                 </button>
-
-                {/* Answer Content */}
-                {isOpen && (
-                  <div className="px-6 pb-5 pt-1 text-left text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-50 bg-slate-50/20">
-                    <p className="whitespace-pre-line">{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {filteredFaqs.length === 0 && (
-            <div className="text-center py-12 bg-white border border-gray-100 rounded-xl">
-              <span className="text-gray-400 text-xs block">No encontramos respuestas que coincidan con su búsqueda.</span>
-              <button 
-                onClick={() => setSearchQuery("")}
-                className="text-xs text-red-700 font-bold underline mt-2"
-              >
-                Ver todas las preguntas
-              </button>
+              </h2>
+              <p id={`answer-${faq.id}`} hidden={openId !== faq.id} lang={faq.answerLang} className="max-w-3xl whitespace-pre-line pb-6 leading-relaxed text-slate-600">{faq.answer}</p>
+            </div>
+          ))}
+          {!filtered.length && (
+            <div role="status" className="py-8">
+              <p>{en ? "No questions match your search." : "No encontramos preguntas que coincidan con su búsqueda."}</p>
+              <button type="button" onClick={() => setQuery("")} className="mt-2 font-semibold text-red-800 underline">{en ? "Show all questions" : "Ver todas las preguntas"}</button>
             </div>
           )}
         </div>
-
-        {/* Closing Quick Help Banner */}
-        <div className="mt-16 bg-white border border-gray-150 rounded-2xl p-6 lg:p-10 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6 text-left" id="faq-cta-footer">
-          <div className="space-y-2">
-            <h3 className="text-base font-bold text-slate-900 font-display">¿Aún tiene dudas sin responder?</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              No se preocupe. Agende una llamada de 15 minutos sin costo ni compromiso con nuestro equipo técnico para conversar sobre su negocio.
-            </p>
+        <section id="faq-cta-footer" className="mt-12 rounded-xl bg-slate-950 p-7 text-white md:p-10">
+          <h2 className="text-2xl font-bold">{en ? "Have another question?" : "¿Tiene otra pregunta?"}</h2>
+          <p className="mt-2 text-base text-slate-200">{en ? "Talk through your project with our technical team on a free 15-minute call." : "Converse sobre su proyecto con nuestro equipo técnico en una llamada gratuita de 15 minutos."}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-5">
+            <Link href="/contacto" className="rounded bg-white px-5 py-3 font-semibold text-slate-950 hover:bg-slate-100">{en ? "Contact our team" : "Contactar al equipo"}</Link>
+            <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(chatText)}`} target="_blank" rel="noopener noreferrer" className="py-3 font-semibold underline underline-offset-4">{en ? "Chat on WhatsApp" : "Escribir por WhatsApp"}</a>
           </div>
-          
-          <div className="flex gap-3 shrink-0">
-            <Link 
-              href="/contacto" 
-              className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-bold text-white bg-red-700 hover:bg-red-800 rounded shadow-md transition-colors"
-            >
-              Contactar Especialista
-              <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-            </Link>
-            <a 
-              href="https://wa.me/50488285822?text=Hola%20tengo%20una%20duda%20sobre%20un%20proyecto%20con%20BWP%20Software."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-emerald-500 mr-1.5" />
-              WhatsApp Directo
-            </a>
-          </div>
-        </div>
-
+        </section>
       </div>
     </div>
   );

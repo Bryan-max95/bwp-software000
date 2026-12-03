@@ -286,6 +286,8 @@ export default function AdminPage() {
         id: "faq-" + Math.random().toString(36).substring(2, 9),
         question: faqForm.question || "¿Nueva Pregunta?",
         answer: faqForm.answer || "",
+        questionEn: faqForm.questionEn?.trim(),
+        answerEn: faqForm.answerEn?.trim(),
         active: true,
         order: faqs.length + 1
       };
@@ -1284,6 +1286,18 @@ export default function AdminPage() {
                       className="w-full px-3 py-1.5 text-xs bg-white border border-gray-200 rounded outline-none resize-none"
                     ></textarea>
                   </div>
+                  <label className="block space-y-1 text-xs font-semibold text-slate-700">
+                    <span>Pregunta en inglés</span>
+                    <input lang="en" type="text" value={faqForm.questionEn || ""}
+                      onChange={(e) => setFaqForm({ ...faqForm, questionEn: e.target.value })}
+                      className="w-full px-3 py-2 bg-white border border-gray-200 rounded font-normal" />
+                  </label>
+                  <label className="block space-y-1 text-xs font-semibold text-slate-700">
+                    <span>Respuesta en inglés</span>
+                    <textarea lang="en" rows={3} value={faqForm.answerEn || ""}
+                      onChange={(e) => setFaqForm({ ...faqForm, answerEn: e.target.value })}
+                      className="w-full px-3 py-2 bg-white border border-gray-200 rounded font-normal" />
+                  </label>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2 border-t border-gray-200">

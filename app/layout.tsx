@@ -1,57 +1,38 @@
 import type { Metadata } from "next";
-import { Manrope, Sora } from "next/font/google";
-import "./globals.css"; // Global styles
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import WhatsAppButton from "../components/WhatsAppButton";
-import RouteAtmosphere from "../components/RouteAtmosphere";
-import SiteMotionOrchestrator from "../components/SiteMotionOrchestrator";
+import localFont from "next/font/local";
+import "./globals.css";
+import "./shell.css";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { getLanguage } from "@/lib/server/language";
 
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
+const manrope = localFont({ src: "./fonts/manrope-latin.woff2", weight: "200 800", variable: "--bwp-sans", display: "swap" });
+const sora = localFont({ src: "./fonts/sora-latin.woff2", weight: "100 800", variable: "--bwp-display", display: "swap" });
 
-const sora = Sora({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const en = await getLanguage() === "en";
+  const title = en ? "BWP Software | Custom Business Software" : "BWP Software | Software empresarial a la medida";
+  const description = en
+    ? "Custom web, desktop and mobile software for business operations. Explore BWP Software’s work in retail, hospitality and enterprise integrations."
+    : "Software web, de escritorio y móvil para la operación de empresas. Conozca los proyectos de BWP Software en comercio, hotelería e integraciones empresariales.";
+  return {
+    metadataBase: new URL("https://bwpsoftware.com"), title, description,
+    authors: [{ name: "BWP Software" }],
+    openGraph: { title, description, siteName: "BWP Software", locale: en ? "en_US" : "es_HN", type: "website" },
+    twitter: { card: "summary", title, description },
+  };
+}
 
-export const metadata: Metadata = {
-  title: "BWP Software | Software Empresarial a la Medida e Integraciones",
-  description: "Diseñamos, desarrollamos e integramos soluciones de software para pequeñas, medianas y grandes empresas. Plataformas web, aplicaciones de escritorio y móviles conectadas con SAP Business One y bases de datos robustas.",
-  keywords: "BWP Software, software empresarial, SAP Business One, ERP a la medida, POS, Roatán, Honduras, desarrollo web, aplicaciones móviles",
-  authors: [{ name: "BWP Software" }],
-  openGraph: {
-    title: "BWP Software | Desarrollo de Software Empresarial e Integraciones",
-    description: "Soluciones de software personalizadas en Honduras. Conectores SAP, puntos de venta robustos y bases de datos seguras.",
-    url: "https://bwpsoftware.com",
-    siteName: "BWP Software",
-    locale: "es_HN",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "BWP Software | Software a la Medida",
-    description: "Diseñamos e integramos soluciones digitales corporativas y móviles en Honduras.",
-  }
-};
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="es" className={`${manrope.variable} ${sora.variable} scroll-smooth`}>
-      <body className="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen" suppressHydrationWarning>
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const language = await getLanguage();
+  return <html lang={language} className={`${manrope.variable} ${sora.variable} scroll-smooth`}>
+    <body className="bg-slate-50 text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+      <LanguageProvider initialLanguage={language}>
         <Header />
-        <RouteAtmosphere />
-        <SiteMotionOrchestrator />
-        <main className="flex-grow pt-20">
-          {children}
-        </main>
+        <main id="site-content" className="flex-grow">{children}</main>
         <Footer />
-        <WhatsAppButton />
-      </body>
-    </html>
-  );
+      </LanguageProvider>
+    </body>
+  </html>;
 }

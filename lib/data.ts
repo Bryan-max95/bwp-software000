@@ -86,6 +86,7 @@ export interface BWPIndustry {
 
 export interface BWPClientCase {
   id: string;
+  catalogRevision?: number;
   logoLetter: string;
   logoBgColor: string;
   logoDataUrl?: string;
@@ -115,6 +116,8 @@ export interface BWPFAQ {
   id: string;
   question: string;
   answer: string;
+  questionEn?: string;
+  answerEn?: string;
   active: boolean;
   order: number;
 }
@@ -644,7 +647,43 @@ export const INITIAL_INDUSTRIES: BWPIndustry[] = [
   }
 ];
 
+const featuredClientCases: BWPClientCase[] = [
+  {
+    id: "pequenos-amores",
+    logoLetter: "PA",
+    logoBgColor: "bg-red-900",
+    coverImage: "/assets/cases/pequenos-amores.webp",
+    caseType: "CLIENT",
+    companyName: "Pequeños Amores",
+    industry: "Comercio minorista · Ropa y accesorios para bebé",
+    projectTitle: "Del escaneo a la factura desde el móvil",
+    description: "La aplicación móvil de Pequeños Amores permite al personal de caja escanear artículos y emitir la factura desde el mismo dispositivo. El equipo de administración cuenta con su propio portal para consultar las ventas y generar reportes.",
+    capabilities: ["Escaneo de artículos", "Facturación móvil", "Reportes de ventas", "Portales de caja y administración"],
+    technologies: ["Java"],
+    result: "Caja y administración trabajan con las mismas ventas, cada una desde su propio portal.",
+    active: true,
+    order: -1
+  },
+  {
+    id: "hotel-royal-plaza",
+    logoLetter: "RP",
+    logoBgColor: "bg-slate-900",
+    coverImage: "/assets/cases/hotel-royal-plaza.webp",
+    caseType: "CLIENT",
+    companyName: "Hotel Royal Plaza",
+    industry: "Hotelería y cafetería",
+    projectTitle: "Un sistema para el hotel y su cafetería",
+    description: "Desarrollamos un sistema para la operación del Hotel Royal Plaza y su cafetería. El equipo puede trabajar en la aplicación de escritorio, desarrollada en C# y Python, o en la aplicación web, construida con React y TypeScript. Los datos se almacenan en PostgreSQL.",
+    capabilities: ["Gestión de hotel y cafetería", "Aplicación de escritorio", "Acceso web"],
+    technologies: ["C#", "Python", "React", "TypeScript", "PostgreSQL"],
+    result: "El hotel y la cafetería cuentan con un sistema de gestión disponible en web y escritorio.",
+    active: true,
+    order: 0
+  }
+];
+
 export const INITIAL_CLIENT_CASES: BWPClientCase[] = [
+  ...featuredClientCases,
   {
     id: "cli-1",
     logoLetter: "RSS", logoBgColor: "bg-white", coverImage: "/assets/cases/roatan-self-storage.webp",
@@ -878,55 +917,80 @@ export function getStoredData<T>(key: string, defaultValue: T): T {
   }
 }
 
-export async function getStoredDataAsync<T>(key:string,defaultValue:T):Promise<T>{
-  if(typeof window==="undefined") return defaultValue;
-  try{
-    const response=await fetch(`/api/cms/${encodeURIComponent(key)}`,{cache:"no-store"});
-    if(response.ok){const body=await response.json();if(body.data!==null&&body.data!==undefined){window.localStorage.setItem(STORAGE_PREFIX+key,JSON.stringify(body.data));return body.data as T}}
-  }catch{}
-  return getStoredData(key,defaultValue);
+const caseCatalogRevision = 1;
+
+function reconcileClientCases(stored: BWPClientCase[]): BWPClientCase[] {
+  if (!Array.isArray(stored)) return INITIAL_CLIENT_CASES;
+  const defaults = new Map(INITIAL_CLIENT_CASES.map(item => [item.id, item]));
+  const storedIds = new Set(stored.map(item => item.id));
+  // A saved revision or deliberately empty list is authoritative, including omissions.
+  const needsUpdate = stored.length > 0 && !stored.some(item => (item.catalogRevision ?? 0) >= caseCatalogRevision);
+  const hasLegacyDefaults = stored.some(item => defaults.has(item.id) && !item.caseType);
+  const publishedDefaults = hasLegacyDefaults ? INITIAL_CLIENT_CASES : featuredClientCases;
+  const additions = needsUpdate ? publishedDefaults.filter(item => !storedIds.has(item.id)) : [];
+  const updated = [...additions, ...stored].map(item => ({
+    ...defaults.get(item.id), ...item, catalogRevision: Math.max(item.catalogRevision ?? 0, caseCatalogRevision)
+  }));
+  return updated.sort((left, right) => left.order - right.order);
+}
+
+export async function getStoredDataAsync<T>(key: string, defaultValue: T): Promise<T> {
+  if (typeof window === "undefined") return defaultValue;
+  let data: T;
+  try {
+    const response = await fetch(`/api/cms/${encodeURIComponent(key)}`, {cache: "no-store"});
+    const body = response.ok ? await response.json() : null;
+    data = body?.data ?? getStoredData(key, defaultValue);
+    if (body?.data != null) {
+      try {
+        window.localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(data));
+      } catch {
+        // Documents with uploaded images may exceed the browser's cache quota.
+      }
+    }
+  } catch {
+    data = getStoredData(key, defaultValue);
+  }
+  return key === "client_cases" ? reconcileClientCases(data as BWPClientCase[]) as T : data;
 }
 
 export function getStoredClientCases(): BWPClientCase[] {
-  const stored = getStoredData<BWPClientCase[]>("client_cases", INITIAL_CLIENT_CASES);
-  if (!Array.isArray(stored)) return INITIAL_CLIENT_CASES;
-
-  const defaultIds = new Set(INITIAL_CLIENT_CASES.map(item => item.id));
-  const hasLegacyDefaults = stored.some(item => defaultIds.has(item.id) && !item.caseType);
-
-  if (hasLegacyDefaults) {
-    const manuallyCreated = stored.filter(item => !defaultIds.has(item.id));
-    return [...INITIAL_CLIENT_CASES, ...manuallyCreated].sort((a, b) => a.order - b.order);
-  }
-
-  const storedById = new Map(stored.map(item => [item.id, item]));
-  const currentDefaults = INITIAL_CLIENT_CASES.map(item => storedById.get(item.id) || item);
-  const manuallyCreated = stored.filter(item => !defaultIds.has(item.id));
-  return [...currentDefaults, ...manuallyCreated].sort((a, b) => a.order - b.order);
+  return reconcileClientCases(getStoredData("client_cases", INITIAL_CLIENT_CASES));
 }
 
 export function setStoredData<T>(key: string, value: T): void {
   if (typeof window === "undefined") return;
+  const saved = key === "client_cases" && Array.isArray(value)
+    ? value.map((item: BWPClientCase) => ({...item, catalogRevision: Math.max(item.catalogRevision ?? 0, caseCatalogRevision)}))
+    : value;
+  const payload = JSON.stringify(saved);
   try {
-    window.localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
-    if(["services","solutions","products","industries","client_cases","faqs","contact_info","leadership"].includes(key)){
-      void fetch(`/api/cms/${encodeURIComponent(key)}`,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(value)});
-    }
+    window.localStorage.setItem(STORAGE_PREFIX + key, payload);
   } catch (error) {
     console.error("Error writing to localStorage", error);
   }
+  if (["services", "solutions", "products", "industries", "client_cases", "faqs", "contact_info", "leadership"].includes(key)) {
+    void fetch(`/api/cms/${encodeURIComponent(key)}`, {
+      method: "PUT", headers: {"content-type": "application/json"}, body: payload
+    }).catch(error => console.error("Error saving CMS document", error));
+  }
 }
 
-export function addQuotationRequest(request: Omit<BWPQuotationRequest, "id" | "createdAt" | "status">): void {
-  const currentRequests = getStoredData<BWPQuotationRequest[]>("quotation_requests", []);
+export async function addQuotationRequest(request: Omit<BWPQuotationRequest, "id" | "createdAt" | "status">): Promise<void> {
   const newRequest: BWPQuotationRequest = {
     ...request,
     id: "req-" + Math.random().toString(36).substring(2, 11),
     createdAt: new Date().toISOString(),
     status: 'PENDING'
   };
+  const response = await fetch("/api/contact", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(newRequest),
+  });
+  if (!response.ok) throw new Error("Contact request could not be saved");
+  const currentRequests = getStoredData<BWPQuotationRequest[]>("quotation_requests", []);
   setStoredData("quotation_requests", [newRequest, ...currentRequests]);
-  void fetch("/api/contact",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(newRequest)});
 }
 
 // Utility to get a Lucide icon component by name

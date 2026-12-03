@@ -1,145 +1,53 @@
 "use client";
 
-import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Mail, Phone, MapPin, ChevronRight } from "lucide-react";
-import { Logo } from "./Logo";
+import { usePathname } from "next/navigation";
+import { useLanguage } from "./LanguageProvider";
+import { mainNavigation } from "@/lib/navigation";
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
-  const sectionLinks = [
-    { name: "Inicio", path: "/" },
-    { name: "Servicios", path: "/servicios" },
-    { name: "Soluciones", path: "/soluciones" },
-    { name: "Integraciones", path: "/integraciones" },
-    { name: "Productos", path: "/productos" },
-    { name: "Tecnologías y Cloud", path: "/tecnologias" },
-    { name: "Arquitectura empresarial", path: "/arquitectura" },
-    { name: "DevOps y Cloud", path: "/devops-cloud" },
-    { name: "Data Engineering y BI", path: "/data-engineering-bi" },
-    { name: "Centro de Integraciones", path: "/centro-integraciones" },
-  ];
-
-  const secondaryLinks = [
-    { name: "Industrias", path: "/industrias" },
-    { name: "Casos de éxito", path: "/casos-de-exito" },
-    { name: "Metodología", path: "/metodologia" },
-    { name: "Seguridad y continuidad", path: "/seguridad" },
-    { name: "Soporte y evolución", path: "/soporte" },
-    { name: "Nosotros", path: "/nosotros" },
-    { name: "Socios y liderazgo", path: "/socios" },
-    { name: "Contacto", path: "/contacto" },
-    { name: "Preguntas Frecuentes", path: "/faq" },
-  ];
-
-  return (
-    <footer className="bg-slate-900 text-slate-300 pt-16 pb-8 border-t border-slate-800" id="bwp-footer">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          {/* Column 1: Brand & Mission */}
-          <div className="space-y-4">
-            <Link href="/" className="flex items-center group">
-              <Logo variant="dark" iconSize={36} />
-            </Link>
-            <p className="text-sm text-slate-400 leading-relaxed pt-2">
-              Convertimos procesos manuales, información separada y operaciones complejas en soluciones digitales seguras, escalables y adaptadas a las necesidades reales de cada empresa.
-            </p>
-            <div className="pt-2 text-xs text-slate-400 border-l-2 border-red-500 pl-3 italic">
-              &ldquo;Desde una necesidad específica hasta una plataforma empresarial completa.&rdquo;
-            </div>
-          </div>
-
-          {/* Column 2: Navigation 1 */}
-          <div>
-            <h3 className="text-white font-semibold text-sm tracking-wider uppercase mb-4 font-sans">
-              Explorar
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {sectionLinks.map((link) => (
-                <li key={link.path}>
-                  <Link
-                    href={link.path}
-                    className="flex items-center hover:text-white hover:translate-x-1 transition-all duration-200 text-slate-400"
-                  >
-                    <ChevronRight className="w-4 h-4 mr-1 text-red-500" />
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Navigation 2 */}
-          <div>
-            <h3 className="text-white font-semibold text-sm tracking-wider uppercase mb-4 font-sans">
-              Compañía
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {secondaryLinks.map((link) => (
-                <li key={link.path}>
-                  <Link
-                    href={link.path}
-                    className="flex items-center hover:text-white hover:translate-x-1 transition-all duration-200 text-slate-400"
-                  >
-                    <ChevronRight className="w-4 h-4 mr-1 text-red-500" />
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Contact details */}
-          <div className="space-y-4">
-            <h3 className="text-white font-semibold text-sm tracking-wider uppercase mb-1 font-sans">
-              Contacto Principal
-            </h3>
-            <div className="space-y-3 text-sm text-slate-400">
-              <div className="flex items-start">
-                <MapPin className="w-5 h-5 mr-3 text-red-500 shrink-0 mt-0.5" />
-                <span>Roatán, Islas de la Bahía, Honduras</span>
-              </div>
-              <div className="flex items-center">
-                <Phone className="w-5 h-5 mr-3 text-red-500 shrink-0" />
-                <a href="tel:+50488285822" className="hover:text-white transition-colors">
-                  (+504) 8828-5822
-                </a>
-              </div>
-              <div className="flex items-center">
-                <Mail className="w-5 h-5 mr-3 text-red-500 shrink-0" />
-                <a href="mailto:bwpsoporte@gmail.com" className="hover:text-white transition-colors">
-                  bwpsoporte@gmail.com
-                </a>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <span className="block text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">
-                Soporte IT
-              </span>
-              <span className="text-sm font-medium text-white block">
-                Atención empresarial BWP Software
-              </span>
-              <span className="text-xs text-slate-400 block mt-0.5">
-                Soporte técnico y coordinación de proyectos
-              </span>
-            </div>
-          </div>
+  const pathname = usePathname();
+  const { language } = useLanguage();
+  if (pathname.startsWith("/host99") || pathname.startsWith("/admin")) return null;
+  const en = language === "en";
+  return <footer id="bwp-footer" className="site-footer">
+    <div className="footer-inner">
+      <div className="footer-columns">
+        <div className="footer-intro">
+          <Link href="/" className="footer-brand">BWP <span>Software</span></Link>
+          <p>{en ? "Business software engineering from Roatán, Honduras." : "Ingeniería de software empresarial desde Roatán, Honduras."}</p>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 mt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs text-slate-500 text-center md:text-left">
-            &copy; {currentYear} BWP Software. Todos los derechos reservados.
-          </p>
-          <div className="flex flex-wrap justify-center gap-6 text-xs text-slate-500">
-            <Link href="/privacidad" className="hover:text-slate-400">Política de Privacidad</Link>
-            <Link href="/terminos" className="hover:text-slate-400">Términos y Condiciones</Link>
-            <Link href="/privacidad#cookies" className="hover:text-slate-400">Aviso de Cookies</Link>
-          </div>
+        <div><h2>{en ? "Explore" : "Explorar"}</h2>
+          {mainNavigation.map(item => <Link key={item[0]} href={item[0]}>{item[en ? 2 : 1]}</Link>)}
+          <Link href="/industrias">{en ? "Industries" : "Industrias"}</Link>
+          <Link href="/productos">{en ? "Products" : "Productos"}</Link>
+        </div>
+        <div><h2>{en ? "Company" : "Compañía"}</h2>
+          <Link href="/socios">{en ? "Leadership" : "Liderazgo"}</Link>
+          <Link href="/metodologia">{en ? "Our approach" : "Metodología"}</Link>
+          <Link href="/seguridad">{en ? "Security" : "Seguridad"}</Link>
+          <Link href="/soporte">{en ? "Support" : "Soporte"}</Link>
+          <Link href="/faq">{en ? "Frequently asked questions" : "Preguntas frecuentes"}</Link>
+        </div>
+        <div><h2>{en ? "Contact" : "Contacto"}</h2>
+          <a href="mailto:bwpsoporte@gmail.com">bwpsoporte@gmail.com</a>
+          <a href="tel:+50488285822">+504 8828-5822</a>
+          <a href="https://wa.me/50488285822">WhatsApp</a>
+          <Link href="/contacto">{en ? "Request a quote" : "Solicitar cotización"}</Link>
         </div>
       </div>
-    </footer>
-  );
+      <div className="footer-bottom">
+        <a className="certification" href="https://bwpentesting.com" target="_blank" rel="noopener noreferrer">
+          <Image src="/assets/brand/bwp-pentesting-sello.webp" alt="" width={56} height={56} />
+          <span><strong>{en ? "Security certification" : "Certificación de seguridad"}</strong><span>BWP Pentesting</span></span>
+        </a>
+        <div className="footer-legal"><span>© {new Date().getFullYear()} BWP Software</span>
+          <Link href="/privacidad">{en ? "Privacy" : "Privacidad"}</Link>
+          <Link href="/terminos">{en ? "Terms" : "Términos"}</Link>
+          <Link href="/privacidad#cookies">Cookies</Link>
+        </div>
+      </div>
+    </div>
+  </footer>;
 }
