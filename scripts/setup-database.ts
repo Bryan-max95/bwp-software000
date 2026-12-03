@@ -9,7 +9,9 @@ const mime=(file:string)=>({".png":"image/png",".jpg":"image/jpeg",".jpeg":"imag
 async function embed(path?:string){if(!path?.startsWith("/assets/"))return path;const file=join(process.cwd(),"public",path);const bytes=await readFile(file);return `data:${mime(file)};base64,${bytes.toString("base64")}`}
 
 async function main(){
-  const schema=await readFile(join(process.cwd(),"database","001_initial.sql"),"utf8");await sql.unsafe(schema);
+  for (const migration of ["001_initial.sql", "002_visitor_challenges.sql"]) {
+    await sql.unsafe(await readFile(join(process.cwd(), "database", migration), "utf8"));
+  }
   const cases=await Promise.all(INITIAL_CLIENT_CASES.map(async item=>({...item,logoDataUrl:item.logoDataUrl?await embed(item.logoDataUrl):undefined,coverImage:await embed(item.coverImage)})));
   const documents={services:INITIAL_SERVICES,solutions:INITIAL_SOLUTIONS,products:INITIAL_PRODUCTS,industries:INITIAL_INDUSTRIES,client_cases:cases,faqs:INITIAL_FAQS,contact_info:INITIAL_CONTACT_INFO,leadership:INITIAL_LEADERSHIP};
   for(const [key,payload] of Object.entries(documents)){const json=JSON.parse(JSON.stringify(payload));await sql`INSERT INTO cms_documents(key,payload) VALUES (${key},${sql.json(json)}) ON CONFLICT(key) DO UPDATE SET payload=EXCLUDED.payload,version=cms_documents.version+1,updated_at=now()`}

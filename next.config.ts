@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
+    // Windows junctions in pnpm installs can leave webpack's filesystem snapshot incomplete.
+    if (!dev && process.platform === 'win32') config.cache = false;
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modifyâ€”file watching is disabled to prevent flickering during agent edits.
     if (dev && process.env.DISABLE_HMR === 'true') {

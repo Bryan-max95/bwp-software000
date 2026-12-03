@@ -43,7 +43,7 @@ export default function Header() {
     };
   }, [open]);
 
-  if (pathname.startsWith("/host99") || pathname.startsWith("/admin")) return null;
+  if (pathname === "/verificacion" || pathname.startsWith("/host99") || pathname.startsWith("/admin")) return null;
   function navLink(item: readonly [string, string, string]) {
     return <Link key={item[0]} href={item[0]} onClick={() => setOpen(null)} aria-current={pathname === item[0] ? "page" : undefined}>{item[label]}</Link>;
   }

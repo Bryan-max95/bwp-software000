@@ -9,9 +9,15 @@ import { mainNavigation } from "@/lib/navigation";
 export default function Footer() {
   const pathname = usePathname();
   const { language } = useLanguage();
-  if (pathname.startsWith("/host99") || pathname.startsWith("/admin")) return null;
+  if (pathname === "/verificacion" || pathname.startsWith("/host99") || pathname.startsWith("/admin")) return null;
   const en = language === "en";
   return <footer id="bwp-footer" className="site-footer">
+    <section className="cloud-tools" aria-labelledby="cloud-tools-title"><div className="cloud-inner">
+      <div><h2 id="cloud-tools-title">{en ? "Cloud and operating environments" : "Nube y entornos de operación"}</h2>
+        <p>{en ? "We deploy and maintain business software with Microsoft Azure cloud services and Linux tools." : "Desplegamos y mantenemos software empresarial con los servicios de nube de Microsoft Azure y las herramientas de Linux."}</p></div>
+      <div className="tool-platform"><Image src="/assets/brand/azure.svg" alt="" width={42} height={42}/><div><strong>Microsoft Azure</strong><p>{en ? "Compute, storage, networking, databases and monitoring." : "Cómputo, almacenamiento, redes, bases de datos y monitoreo."}</p></div></div>
+      <div className="tool-platform"><Image src="/assets/brand/linux.svg" alt="" title="Tux · Larry Ewing" width={42} height={42}/><div><strong>Linux</strong><p>{en ? "Server administration, shell automation, containers and logs." : "Administración de servidores, automatización con shell, contenedores y registros."}</p></div></div>
+    </div></section>
     <div className="footer-inner">
       <div className="footer-columns">
         <div className="footer-intro">

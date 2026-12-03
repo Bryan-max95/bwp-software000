@@ -1,92 +1,49 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { CaseArtwork } from "@/components/CaseArtwork";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useClientCases } from "@/hooks/use-client-cases";
 import type { BWPClientCase } from "@/lib/data";
 
-const wrapper = "mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-10";
-const smallHeading = "text-sm font-semibold text-red-800";
+const wrap = "max-w-7xl mx-auto px-5 sm:px-8";
+const eyebrow = "text-sm font-semibold uppercase tracking-[.10em] text-red-800";
 
-function ProjectCard({ project, en }: { project: BWPClientCase; en: boolean }) {
-  const technicalDetails = [...new Set([...(project.integrations || []), ...project.technologies])];
-  return (
-    <article id={project.id} className="scroll-mt-28 overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <CaseArtwork project={project} />
-      <div className="p-6 md:p-8">
-        <p className={smallHeading}>{project.industry}</p>
-        <h3 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{project.companyName}</h3>
-        <p className="mt-4 text-lg font-semibold leading-snug text-slate-800">{project.projectTitle}</p>
-        <p className="mt-3 leading-relaxed text-slate-600">{project.description}</p>
-        {technicalDetails.length > 0 && (
-          <ul aria-label={en ? "Technologies and integrations" : "Tecnologías e integraciones"} className="mt-5 flex flex-wrap gap-2">
-            {technicalDetails.map(item => <li key={item} className="rounded-sm bg-slate-100 px-2.5 py-1 text-sm text-slate-700">{item}</li>)}
-          </ul>
-        )}
-        <details className="mt-6 border-t border-slate-200">
-          <summary className="w-fit cursor-pointer py-3 text-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-red-700">
-            {en ? "Project details" : "Detalles del proyecto"}<span className="sr-only"> · {project.companyName}</span>
-          </summary>
-          <dl className="space-y-4 pb-1 text-base text-slate-600">
-            {[
-              [en ? "Operational challenge" : "Reto operativo", project.challenge],
-              [en ? "Our implementation" : "Solución implementada", project.solution],
-              [en ? "Outcome" : "Resultado", project.result],
-              [en ? "Capabilities" : "Funciones", project.capabilities?.join(" · ")],
-              [en ? "Availability" : "Modalidad", project.commercialModel]
-            ].map(([label, value]) => value ? <div key={label}><dt className="font-semibold text-slate-900">{label}</dt><dd className="mt-1">{value}</dd></div> : null)}
-          </dl>
-          {project.testimonial?.text && (
-            <blockquote className="mt-4 border-l-2 border-red-700 pl-4 text-slate-700">
-              <p>{project.testimonial.text}</p><cite className="mt-2 block text-sm">{[project.testimonial.author, project.testimonial.role].filter(Boolean).join(" · ")}</cite>
-            </blockquote>
-          )}
-        </details>
-      </div>
-    </article>
-  );
+function ClientStudy({ item, en }: { item: BWPClientCase; en: boolean }) {
+  const image = item.logoDataUrl || item.coverImage;
+  const stack = Array.from(new Set([...(item.integrations ?? []), ...item.technologies]));
+  return <article id={item.id} className="scroll-mt-24 grid gap-9 border-t border-slate-300 py-12 lg:grid-cols-12 lg:py-16">
+    <div className="lg:col-span-4"><div className="flex items-center gap-5">
+      <div className="grid size-24 shrink-0 place-items-center overflow-hidden border border-slate-200 bg-white p-2">
+        {image ? <Image src={image} alt="" width={160} height={160} unoptimized className="size-full object-contain"/> : <span className="text-3xl font-bold">{item.logoLetter}</span>}
+      </div><div><h3 className="text-2xl font-bold">{item.companyName}</h3><p className="mt-1 text-sm text-slate-600">{item.industry}</p></div></div>
+      {stack.length > 0 && <div className="mt-7"><h4 className="font-semibold">{en ? "Integrations and platform" : "Integraciones y plataforma"}</h4><ul className="mt-3 flex flex-wrap gap-2">{stack.map(tag => <li key={tag} className="border border-slate-200 bg-white px-2.5 py-1 text-sm">{tag}</li>)}</ul></div>}</div>
+    <div className="lg:col-span-8 lg:border-l lg:border-slate-200 lg:pl-10">
+      <h4 className={eyebrow}>{item.projectTitle}</h4><p className="mt-4 text-lg leading-relaxed text-slate-700">{item.description}</p>
+      {(item.challenge || item.solution) && <div className="mt-7 grid gap-6 md:grid-cols-2">{[[en ? "The operational challenge" : "El reto operativo",item.challenge],[en ? "The BWP solution" : "La solución BWP",item.solution]].map(([label,value]) => value && <div key={label}><h4 className="font-semibold">{label}</h4><p className="mt-2 text-slate-600">{value}</p></div>)}</div>}
+      {!!item.capabilities?.length && <ul className="mt-6 grid list-inside list-disc gap-2 text-slate-700 marker:text-red-800 sm:grid-cols-2">{item.capabilities.map(value => <li key={value}>{value}</li>)}</ul>}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 bg-slate-950 p-6 text-white"><div className="max-w-xl"><h4 className="text-sm font-semibold uppercase tracking-wider text-rose-300">{en ? "Operational outcome" : "Resultado operativo"}</h4><p className="mt-2">{item.result}</p></div><Link className="font-semibold underline underline-offset-4" href="/contacto">{en ? "Discuss a project" : "Evaluar un proyecto"}</Link></div>
+      {item.testimonial?.text && <blockquote className="mt-5 border-l-2 border-red-800 pl-4"><p>{item.testimonial.text}</p><cite>{[item.testimonial.author,item.testimonial.role].filter(Boolean).join(" · ")}</cite></blockquote>}
+    </div>
+  </article>;
 }
 
-export default function CasosDeExitoPage() {
-  const { language } = useLanguage();
-  const en = language === "en";
+export default function CaseStudies() {
+  const en = useLanguage().language === "en";
   const projects = useClientCases();
-  const clients = projects.filter(project => project.caseType !== "PRIVATE_PLATFORM");
-  const platforms = projects.filter(project => project.caseType === "PRIVATE_PLATFORM");
-
-  return (
-    <div className="bg-white text-slate-950" data-global-motion="off">
-      <header className="border-b border-slate-200 bg-slate-950 text-white">
-        <div className={`${wrapper} grid items-end gap-8 py-16 md:grid-cols-[1.25fr_1fr] md:py-20`}>
-          <div>
-            <p className="text-sm font-semibold text-red-300">BWP Software</p>
-            <h1 className="mt-4 text-5xl font-semibold leading-none tracking-[-.055em] sm:text-6xl lg:text-7xl">{en ? "Case studies" : "Casos de éxito"}</h1>
-          </div>
-          <p className="max-w-xl text-lg leading-relaxed text-slate-300">
-            {en ? "Explore the software behind a store checkout, a hotel and café, and a self-storage billing operation. Each project starts with the work people do every day." : "Conozca el software que usamos para llevar una venta de caja a factura, gestionar un hotel y su cafetería o conectar los cobros de una empresa de almacenamiento."}
-          </p>
-        </div>
-      </header>
-      {clients.length > 0 && (
-        <section className={`${wrapper} py-14 md:py-20`} aria-labelledby="client-projects-heading">
-          <h2 id="client-projects-heading" className="mb-7 text-3xl font-semibold tracking-tight sm:text-4xl">{en ? "Client projects" : "Proyectos para clientes"}</h2>
-          <div className="grid items-start gap-5 md:grid-cols-2 md:gap-7">{clients.map(project => <ProjectCard key={project.id} project={project} en={en} />)}</div>
-        </section>
-      )}
-      {platforms.length > 0 && (
-        <section className="border-y border-slate-200 bg-slate-50 py-14 md:py-20" aria-labelledby="private-platforms-heading">
-          <div className={wrapper}>
-            <h2 id="private-platforms-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">{en ? "BWP platforms" : "Plataformas BWP"}</h2>
-            <p className="mb-7 mt-3 max-w-2xl text-lg text-slate-600">{en ? "Software available by subscription or private license for retail, distribution, finance and tax operations." : "Software por suscripción o licencia privada para comercio, distribución, finanzas y gestión fiscal."}</p>
-            <div className="grid items-start gap-5 md:grid-cols-2 md:gap-7">{platforms.map(project => <ProjectCard key={project.id} project={project} en={en} />)}</div>
-          </div>
-        </section>
-      )}
-      <section className={`${wrapper} flex flex-wrap items-center justify-between gap-6 py-14 md:py-20`}>
-        <h2 className="max-w-xl text-3xl font-semibold tracking-tight">{en ? "What does your team need to build?" : "¿Qué sistema necesita su equipo?"}</h2>
-        <Link href="/contacto" className="rounded-md bg-red-800 px-6 py-3 font-semibold text-white hover:bg-red-900">{en ? "Discuss a project" : "Hablemos de su proyecto"}</Link>
-      </section>
-    </div>
-  );
+  const clients = projects.filter(item => item.caseType !== "PRIVATE_PLATFORM");
+  const platforms = projects.filter(item => item.caseType === "PRIVATE_PLATFORM");
+  return <div className="bg-[#f7f7f5] text-slate-950">
+    <header className="bg-slate-950 py-20 text-white"><div className={`${wrap} grid items-end gap-10 lg:grid-cols-12`}>
+      <div className="lg:col-span-8"><p className="text-sm font-semibold uppercase tracking-[.15em] text-rose-300">{en ? "Case studies / Applied engineering" : "Casos de éxito / Ingeniería aplicada"}</p>
+        <h1 className="mt-5 text-5xl font-semibold leading-[1.02] lg:text-7xl">{en ? "Platforms that connect businesses, data and external systems." : "Plataformas que conectan negocio, datos y terceros."}</h1>
+        <p className="mt-6 max-w-3xl text-lg text-slate-300">{en ? "Explore how we turn commercial, tax and operational workflows into integrated software. Each case describes the implementation and its outcome." : "Conozca cómo convertimos procesos comerciales, fiscales y operativos en software integrado. Cada caso presenta la implementación y su resultado en la operación."}</p></div>
+      <div className="grid grid-cols-2 gap-px bg-slate-700 lg:col-span-4">{[[clients.length,en ? "Client projects" : "Proyectos de clientes"],[platforms.length,en ? "Private platforms" : "Plataformas privadas"]].map(([n,label]) => <div key={label} className="bg-slate-900 p-5"><strong className="block text-4xl">{n}</strong><span className="mt-2 block text-sm text-slate-300">{label}</span></div>)}</div></div></header>
+    <section className={`${wrap} py-16`}><div className="mb-9 grid gap-5 lg:grid-cols-12"><p className={`${eyebrow} lg:col-span-4`}>{en ? "Client implementations" : "Implementaciones para clientes"}</p><h2 className="text-3xl font-bold lg:col-span-8 lg:text-5xl">{en ? "From an operational need to a connected solution" : "De la necesidad operativa a una solución conectada"}</h2></div>
+      {clients.map(item => <ClientStudy key={item.id} item={item} en={en}/>)}</section>
+    {platforms.length > 0 && <section className="border-y border-slate-200 bg-white"><div className={`${wrap} py-16`}><p className={eyebrow}>{en ? "Private software by subscription" : "Software privado por suscripción"}</p><h2 className="mt-4 max-w-4xl text-4xl font-bold md:text-5xl">{en ? "Platforms built for specialized operations" : "Sistemas construidos para operaciones especializadas"}</h2><div className="mt-10 grid gap-6 lg:grid-cols-2">{platforms.map(item => <article id={item.id} key={item.id} className="scroll-mt-24 overflow-hidden border border-slate-200 bg-[#f8f8f6]">
+      {item.coverImage && <div className="relative aspect-video bg-slate-900"><Image src={item.coverImage} fill alt={item.companyName} unoptimized={/^(data:|https?:)/.test(item.coverImage)} sizes="(max-width:1024px) 95vw, 50vw" className="object-cover object-top"/></div>}
+      <div className="p-7"><p className={eyebrow}>{item.commercialModel}</p><h3 className="mt-3 text-2xl font-bold">{item.companyName}</h3><p className="mt-3 text-slate-600">{item.description}</p><ul className="mt-4 flex flex-wrap gap-2">{item.capabilities?.map(tag => <li className="border border-slate-200 bg-white px-2.5 py-1 text-sm" key={tag}>{tag}</li>)}</ul></div></article>)}</div></div></section>}
+    <section className={`${wrap} py-14`}><div className="flex flex-wrap items-center justify-between gap-6 bg-gradient-to-r from-red-950 to-blue-950 p-8 text-white"><h2 className="max-w-3xl text-3xl font-bold">{en ? "Does your operation need to connect with another platform?" : "¿Su operación también necesita conectarse con otra plataforma?"}</h2><Link className="bg-white px-5 py-3 font-semibold text-slate-950" href="/contacto">{en ? "Discuss your needs" : "Presentar necesidad"}</Link></div></section>
+  </div>;
 }

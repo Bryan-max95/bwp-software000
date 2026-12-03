@@ -11,7 +11,7 @@ const content = {
     title: "Socios y liderazgo",
     intro: "Bryan Cárcamo y Carlos Álvarez dirigen BWP Software y participan en las decisiones sobre arquitectura, seguridad, integración y evolución de sus plataformas.",
     role: "Socio y CEO de BWP Software",
-    bryan: "Bryan dirige BWP Software y BWP Retail POS. También fundó BWP Pentesting, donde ejerce como CEO. Su trabajo conecta la arquitectura de plataformas empresariales con el desarrollo de productos y la seguridad.",
+    bryan: "Bryan es CEO de BWP Software, BWP Pentesting, BWP Retail POS y BWP Nexo. También es fundador de BWP Pentesting. Su trabajo conecta la arquitectura de plataformas empresariales con el desarrollo de productos y la seguridad.",
     carlos: "Carlos es socio y CEO de BWP Software. Participa en la dirección de la empresa y en la planificación de proyectos que convierten necesidades operativas complejas en soluciones de software.",
     securityHeading: "BWP Pentesting",
     securityText: "La iniciativa fundada por Bryan Cárcamo desarrolla tecnología para proteger y supervisar los dispositivos que una empresa conecta a su red.",
@@ -34,7 +34,7 @@ const content = {
     title: "Partners and leadership",
     intro: "Bryan Cárcamo and Carlos Álvarez lead BWP Software and help shape the architecture, security, integration and long-term development of its platforms.",
     role: "Partner and CEO, BWP Software",
-    bryan: "Bryan leads BWP Software and BWP Retail POS. He also founded BWP Pentesting and serves as its CEO. His work brings together enterprise architecture, product development and security.",
+    bryan: "Bryan is CEO of BWP Software, BWP Pentesting, BWP Retail POS and BWP Nexo. He also founded BWP Pentesting. His work brings together enterprise architecture, product development and security.",
     carlos: "Carlos is a partner and CEO of BWP Software. He helps guide the company and plan projects that turn complex operational requirements into software.",
     securityHeading: "BWP Pentesting",
     securityText: "Founded by Bryan Cárcamo, BWP Pentesting develops technology that helps businesses protect and monitor the devices connected to their networks.",
@@ -55,6 +55,11 @@ const content = {
   }
 };
 
+const companies = [
+  ["BWP Software", "bwpsoftware.com"], ["BWP Pentesting", "bwpentesting.com"],
+  ["BWP Retail POS", "bwpretailpos.com"], ["BWP Nexo", "bwpnexo.it.com"]
+] as const;
+
 const wrapper = "mx-auto max-w-[1240px] px-5 sm:px-8 lg:px-10";
 
 export default function LeadershipPage() {
@@ -72,17 +77,18 @@ export default function LeadershipPage() {
   ];
   return (
     <div className="bg-white text-slate-950" data-global-motion="off">
-      <header className="bg-slate-950 py-16 text-white md:py-20">
-        <div className={wrapper}><p className="text-sm font-semibold text-red-300">BWP Software</p><h1 className="mt-4 text-5xl font-semibold leading-tight tracking-[-.05em] md:text-6xl">{copy.title}</h1><p className="mt-5 max-w-3xl text-lg leading-relaxed text-slate-300">{copy.intro}</p></div>
+      <header className="border-b border-slate-300 bg-[#f3f3f1] py-16 md:py-20">
+        <div className={`${wrapper} grid gap-6 lg:grid-cols-[1fr_.9fr] lg:items-end`}><div><p className="text-sm font-bold uppercase tracking-[.18em] text-red-900">BWP Software</p><h1 className="mt-4 max-w-3xl text-5xl font-semibold leading-none md:text-7xl">{copy.title}</h1></div><p className="max-w-xl text-lg leading-relaxed text-slate-600">{copy.intro}</p></div>
       </header>
-      <section className={`${wrapper} grid gap-8 py-14 md:grid-cols-2 md:py-18`}>
-        {people.map(person => (
-          <article key={person.name} className="border-b border-slate-200 pb-6">
-            <div className="relative grid size-32 place-items-center overflow-hidden rounded-md bg-slate-100 text-4xl font-semibold text-slate-700">
-              {person.photo ? <Image src={person.photo} alt={person.name} fill unoptimized className="object-cover" /> : <span aria-hidden="true">{person.initials}</span>}
+      <section className={`${wrapper} py-12 md:py-16`}>
+        {people.map((person, index) => (
+          <article key={person.name} className="grid gap-7 border-b border-slate-300 py-8 md:grid-cols-[minmax(10rem,.65fr)_2fr] md:gap-12">
+            <div className="relative grid aspect-[4/3] max-w-[18rem] place-items-center overflow-hidden rounded-md bg-gradient-to-br from-[#192b3e] via-[#213347] to-[#452238] text-6xl font-semibold tracking-tighter text-white">
+              {person.photo ? <Image src={person.photo} alt={person.name} fill unoptimized className="object-cover" /> : <span aria-hidden="true" className="border-y border-white/35 py-3">{person.initials}</span>}
             </div>
-            <p className="mt-5 text-sm font-semibold text-red-800">{copy.role}</p><h2 className="mt-2 text-3xl font-semibold">{person.name}</h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-slate-600">{person.summary}</p>
+            <div><p className="text-sm font-bold text-red-800">{copy.role}</p><h2 className="mt-2 text-4xl font-semibold md:text-5xl">{person.name}</h2><p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-600">{person.summary}</p>
+            {index === 0 && <ul className="mt-6 grid gap-x-7 border-t border-slate-200 sm:grid-cols-2">{companies.map(([name,domain]) => <li key={domain} className="border-b border-slate-200 py-3"><span className="block font-semibold">CEO · {name}</span><a href={`https://${domain}`} className="text-red-900 underline underline-offset-4">{domain}</a></li>)}</ul>}
+            </div>
           </article>
         ))}
       </section>

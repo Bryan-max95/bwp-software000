@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tecnologias",
     "/arquitectura",
     "/devops-cloud",
-    "/data-engineering-bi",
+    "/python-rust-go",
     "/modernizacion-legacy",
     "/centro-integraciones",
     "/plataformas-saas",

@@ -52,7 +52,7 @@ export function localize(pair: Pair, language: Language) {
 const additionalTopics: Pair[] = [
   ["Análisis de seguridad", "Security assessment"],
   ["DevOps y operación Cloud", "DevOps and cloud operations"],
-  ["Data Engineering y Business Intelligence", "Data engineering and business intelligence"],
+  ["Python, Rust y Go", "Python, Rust and Go"],
   ["Modernización de sistemas Legacy", "Legacy system modernization"],
   ["Centro de Integraciones", "Integration center"],
   ["Desarrollo de plataformas SaaS", "SaaS platform development"],

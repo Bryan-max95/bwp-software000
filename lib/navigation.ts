@@ -15,7 +15,7 @@ export const moreNavigation = [
   ["/seguridad", "Seguridad y continuidad", "Security & continuity"],
   ["/soporte", "Soporte y mantenimiento", "Support & maintenance"],
   ["/devops-cloud", "DevOps y operación en la nube", "DevOps & cloud operations"],
-  ["/data-engineering-bi", "Ingeniería de datos y BI", "Data engineering & BI"],
+  ["/python-rust-go", "Desarrollo con Python, Rust y Go", "Python, Rust and Go development"],
   ["/modernizacion-legacy", "Modernización de sistemas", "Legacy modernization"],
   ["/centro-integraciones", "Centro de integraciones", "Integration center"],
   ["/plataformas-saas", "Plataformas SaaS", "SaaS platforms"],

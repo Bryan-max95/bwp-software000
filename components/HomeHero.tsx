@@ -1,53 +1,21 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
 import { useLanguage } from "@/components/LanguageProvider";
-import styles from "@/app/home.module.css";
-
-const copy = {
-  es: {
-    discipline: "Ingeniería de software",
-    headline: "Software a la medida",
-    emphasis: "de su operación.",
-    introduction: "Creamos aplicaciones web, móviles y de escritorio que conectan ventas, inventario y administración con los sistemas que su equipo ya utiliza.",
-    contact: "Hablemos de su proyecto",
-    portfolio: "Ver casos de éxito",
-    photo: "Una persona escanea un producto en un mostrador junto al sistema de ventas.",
-  },
-  en: {
-    discipline: "Software engineering",
-    headline: "Software built around",
-    emphasis: "your business.",
-    introduction: "We build web, mobile, and desktop applications that connect sales, inventory, and back-office work with the systems your team already uses.",
-    contact: "Discuss your project",
-    portfolio: "Explore our work",
-    photo: "A retail worker scans a product at the counter beside a point-of-sale system.",
-  },
-};
+import s from "@/app/home.module.css";
 
 export default function HomeHero() {
-  const { language } = useLanguage();
-  const t = copy[language];
-
-  return (
-    <section className={styles.hero} id="home-hero" aria-labelledby="home-headline">
-      <div className={`${styles.container} ${styles.heroGrid}`}>
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>{t.discipline}</p>
-          <h1 id="home-headline" className={styles.headline}>
-            {t.headline} <em>{t.emphasis}</em>
-          </h1>
-          <p className={styles.introduction}>{t.introduction}</p>
-          <div className={styles.actions}>
-            <Link className={styles.button} href="/contacto">{t.contact}</Link>
-            <Link className={styles.textLink} href="/casos-de-exito">{t.portfolio}</Link>
-          </div>
-        </div>
-        <div className={styles.photo}>
-          <Image src="/assets/retail-counter.webp" alt={t.photo} fill priority sizes="(max-width: 739px) 100vw, (max-width: 1370px) 48vw, 620px" />
-        </div>
+  const en = useLanguage().language === "en";
+  return <section className={s.hero} id="home-hero">
+    <div className={`${s.container} ${s.heroGrid}`}>
+      <div className={s.heroCopy}>
+        <p className={s.eyebrow}>{en ? "Enterprise software engineering" : "Ingeniería de software empresarial"}</p>
+        <h1 id="home-headline" className={s.headline}>{en ? "Software for the way " : "Software para la operación "}<em>{en ? "your business runs." : "de su empresa."}</em></h1>
+        <p className={s.introduction}>{en ? "We design and connect web, mobile and desktop platforms for sales, inventory, accounting and field operations. Your teams share data across the systems they already use." : "Diseñamos y conectamos plataformas web, móviles y de escritorio para ventas, inventario, contabilidad y trabajo de campo. Sus equipos comparten información entre los sistemas que ya utilizan."}</p>
+        <div className={s.actions}><Link className={s.button} href="/contacto">{en ? "Discuss your project" : "Hablemos de su plataforma"}</Link><a className={s.textLink} href="#plataforma">{en ? "Explore the platform" : "Conocer la plataforma"}</a></div>
       </div>
-    </section>
-  );
+      <div className={s.photo}><Image src="/assets/software-engineering.webp" alt={en ? "Engineering workstation with source code and a software architecture diagram" : "Estación de desarrollo con código fuente y un diagrama de arquitectura de software"} fill priority sizes="(max-width:740px) 92vw, 50vw" /></div>
+    </div>
+  </section>;
 }
