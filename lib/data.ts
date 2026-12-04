@@ -673,7 +673,7 @@ const featuredClientCases: BWPClientCase[] = [
     companyName: "Hotel Royal Plaza",
     industry: "Hotelería y cafetería",
     projectTitle: "Un sistema para el hotel y su cafetería",
-    description: "Desarrollamos un sistema para la operación del Hotel Royal Plaza y su cafetería. El equipo puede trabajar en la aplicación de escritorio, desarrollada en C# y Python, o en la aplicación web, construida con React y TypeScript. Los datos se almacenan en PostgreSQL.",
+    description: "Desarrollamos el sistema completo de gestión de habitaciones del Hotel Royal Plaza e integramos los pagos con BAC en la web del hotel. El sistema también cubre la operación de la cafetería. El equipo trabaja con una aplicación de escritorio en C# y Python y una aplicación web en React y TypeScript. Ambas utilizan PostgreSQL.",
     capabilities: ["Gestión de hotel y cafetería", "Aplicación de escritorio", "Acceso web"],
     technologies: ["C#", "Python", "React", "TypeScript", "PostgreSQL"],
     result: "El hotel y la cafetería cuentan con un sistema de gestión disponible en web y escritorio.",
@@ -918,6 +918,7 @@ export function getStoredData<T>(key: string, defaultValue: T): T {
 }
 
 const caseCatalogRevision = 1;
+const previousRoyalPlazaDescription = "Desarrollamos un sistema para la operación del Hotel Royal Plaza y su cafetería. El equipo puede trabajar en la aplicación de escritorio, desarrollada en C# y Python, o en la aplicación web, construida con React y TypeScript. Los datos se almacenan en PostgreSQL.";
 
 function reconcileClientCases(stored: BWPClientCase[]): BWPClientCase[] {
   if (!Array.isArray(stored)) return INITIAL_CLIENT_CASES;
@@ -929,7 +930,10 @@ function reconcileClientCases(stored: BWPClientCase[]): BWPClientCase[] {
   const publishedDefaults = hasLegacyDefaults ? INITIAL_CLIENT_CASES : featuredClientCases;
   const additions = needsUpdate ? publishedDefaults.filter(item => !storedIds.has(item.id)) : [];
   const updated = [...additions, ...stored].map(item => ({
-    ...defaults.get(item.id), ...item, catalogRevision: Math.max(item.catalogRevision ?? 0, caseCatalogRevision)
+    ...defaults.get(item.id), ...item,
+    ...(item.id === "hotel-royal-plaza" && item.description === previousRoyalPlazaDescription
+      ? { description: defaults.get(item.id)!.description } : {}),
+    catalogRevision: Math.max(item.catalogRevision ?? 0, caseCatalogRevision)
   }));
   return updated.sort((left, right) => left.order - right.order);
 }

@@ -14,7 +14,7 @@ const englishCopy: Record<string, CaseCopy> = {
   "hotel-royal-plaza": {
     industry: "Hospitality and food service",
     projectTitle: "One system for the hotel and its café",
-    description: "We built a management system for Hotel Royal Plaza and its café. Staff can use the desktop application, built with C# and Python, or the web application, built with React and TypeScript. PostgreSQL stores the operational data.",
+    description: "We built Hotel Royal Plaza’s complete room management system and integrated BAC payments into the hotel’s website. The system also supports café operations. Staff use a C# and Python desktop application and a React and TypeScript web application. Both use PostgreSQL.",
     capabilities: ["Hotel and café management", "Desktop application", "Web access"],
     technologies: ["C#", "Python", "React", "TypeScript", "PostgreSQL"],
     result: "The hotel and café share a management system that staff can access on the web and on the desktop."
