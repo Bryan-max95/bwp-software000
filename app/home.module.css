@@ -11,8 +11,8 @@
 .headline {font-size:clamp(3.2rem,5.2vw,5.4rem);line-height:1.02;font-weight:650;letter-spacing:-.065em;max-width:14ch}
 .headline em {font-family:Georgia,serif;display:block;color:#f0c5cb;font-weight:400}
 .hero .introduction {max-width:35rem;color:#d9dfe8;margin-top:1.5rem;font-size:1.12rem}
-.photo {position:relative;aspect-ratio:1.22;overflow:hidden;border:1px solid #ffffff30;border-radius:.65rem;box-shadow:0 22px 48px #060a1250;background:#252d39}
-.photo img {object-fit:cover}
+.photo {position:relative;aspect-ratio:1672/941;align-self:center;overflow:hidden;border:1px solid #ffffff30;border-radius:.65rem;box-shadow:0 22px 48px #060a1250;background:#252d39}
+.photo img {object-fit:contain}
 .actions,.contactLayout,.sectionHeading {display:flex;align-items:center;flex-wrap:wrap;gap:1rem 1.6rem}
 .actions {margin-top:1.8rem}
 .button,.lightButton {display:inline-block;padding:.8rem 1.25rem;border-radius:.35rem;font-weight:700;background:var(--wine);color:white}
@@ -52,5 +52,5 @@
 .technology p,.technology dd{color:var(--muted);margin-top:.35rem}.technology .textLink{display:inline-block;margin-top:1rem}.technology dt{font-weight:650}.technology dl>div+div{margin-top:.7rem}
 @media(max-width:740px){.technology{grid-template-columns:1fr;gap:1.25rem}}
 @media(max-width:920px){.outcomes,.steps,.capGrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:740px){.heroGrid,.splitIntro,.twoCol,.productLayout{grid-template-columns:1fr}.heroGrid{padding-block:2.8rem 1.6rem;gap:2rem}.photo{aspect-ratio:1.85}.headline{font-size:clamp(3rem,10vw,4.6rem)}.splitIntro,.twoCol,.productLayout{gap:1.5rem}.actions{gap:1rem}.sectionHeading{align-items:start}}
+@media(max-width:740px){.heroGrid,.splitIntro,.twoCol,.productLayout{grid-template-columns:1fr}.heroGrid{padding-block:2.8rem 1.6rem;gap:2rem}.headline{font-size:clamp(3rem,10vw,4.6rem)}.splitIntro,.twoCol,.productLayout{gap:1.5rem}.actions{gap:1rem}.sectionHeading{align-items:start}}
 @media(max-width:490px){.outcomes,.steps,.capGrid,.featureList{grid-template-columns:1fr}.outcomes,.capGrid,.steps{gap:.9rem}.solutionList,.reasons ul{grid-template-columns:1fr}.home h2{font-size:2.1rem}}
